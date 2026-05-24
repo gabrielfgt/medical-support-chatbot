@@ -1,0 +1,35 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.ipynb_checkpoints
+
+# Dados gerados — vão para o volume montado, não pra imagem
+chroma_db/
+logs/
+db/medical.db
+dataset/raw/*.json
+dataset/processed/*.jsonl
+adapters/
+model-fused/
+.cache/
+hf_cache/
+
+# Ambiente
+.env
+.env.local
+
+# Docs/IDE
+.vscode
+.idea
+.DS_Store
+
+# Plano de build (não relevante para o runtime)
+docs/
+*.pdf
