@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Ambiente
+.env
+.env.local
+
+# Dados gerados
+dataset/raw/*.json
+dataset/processed/*.jsonl
+chroma_db/
+db/medical.db
+logs/
+adapters/
+model-fused/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Modelos baixados (HF cache)
+.cache/
+hf_cache/
+
+# Notebooks (manter limpos no git, mas opcional)
+# *.ipynb

@@ -1,0 +1,45 @@
+# Hiperparâmetros do LoRA fine-tuning via mlx-lm.
+# Estes valores são consumidos por train_lora.py — qualquer override deve passar
+# pela CLI (--iters, --batch-size, etc.). Documentado aqui para o relatório técnico.
+
+# Modelo base no formato MLX (HF Hub).
+# A versão q4 do Ollama (gemma4:e2b q4_K_M) é o mesmo peso, mas em GGUF — não serve
+# direto. O MLX-LM puxa do HF e quantiza internamente quando preciso.
+base_model: mlx-community/gemma-3n-E2B-it-4bit
+
+# Dados — gerados por prepare_data.py em formato MLX (`text` por linha).
+data_dir: ./dataset/processed
+
+# Saída
+adapter_dir: ./adapters
+fused_dir: ./model-fused
+
+# LoRA
+lora:
+  rank: 8
+  alpha: 16
+  dropout: 0.05
+  scale: 10.0
+  layers: 8                # nº de últimas camadas a aplicar LoRA
+  keys:                    # módulos-alvo (atenção)
+    - self_attn.q_proj
+    - self_attn.k_proj
+    - self_attn.v_proj
+    - self_attn.o_proj
+
+# Otimizador / schedule
+optim:
+  learning_rate: 1.0e-4
+  weight_decay: 0.0
+  grad_accum_steps: 4
+
+# Loop
+training:
+  iters: 600
+  batch_size: 1
+  max_seq_length: 2048
+  val_batches: 25
+  steps_per_report: 25
+  steps_per_eval: 100
+  save_every: 200
+  seed: 42

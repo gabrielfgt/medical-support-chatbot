@@ -1,0 +1,72 @@
+# =============================================================================
+# docker-compose.yml — medical-support-chatbot
+#
+# Padrão: o container fala com o **Ollama do host** via host.docker.internal.
+# Esta é a forma *recomendada* num MacBook M2 8GB — rodar Ollama dentro de
+# container além do app esgotaria a RAM. Pré-requisitos no host:
+#
+#   ollama serve &
+#   ollama pull gemma4:e2b           # ou outro modelo configurável no .env
+#   ollama pull nomic-embed-text
+#
+# Para subir tudo dentro do Docker (Linux com mais RAM), descomente o serviço
+# `ollama` abaixo e troque `OLLAMA_BASE_URL` para `http://ollama:11434`.
+# =============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: medical-support-chatbot:latest
+    container_name: medical-support-chatbot-app
+    ports:
+      - "8501:8501"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:e2b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      RAG_TRANSLATE_QUERIES: ${RAG_TRANSLATE_QUERIES:-0}
+      SQLITE_PATH: /app/data/medical.db
+      CHROMA_PERSIST_DIR: /app/data/chroma_db
+      LOG_DIR: /app/data/logs
+      FT_DATA_DIR: /app/data/dataset/processed
+      # SKIP_SEED: "1"
+      # SKIP_INGEST: "1"
+      # SKIP_PREPARE_FT: "1"
+    volumes:
+      - medical-support-chatbot-data:/app/data
+      # Logs também espelhados no host para inspeção rápida com `tail/jq`.
+      - ./logs:/app/data/logs
+    # Necessário para resolver host.docker.internal em Linux (no Mac/Windows
+    # já vem por default).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Alternativa: rodar Ollama dentro do compose. Descomente para usar.
+  # Em Mac M2 8GB NÃO é recomendado — falta RAM. Em Linux/servidor, ok.
+  # ---------------------------------------------------------------------------
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: medical-support-chatbot-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-models:/root/.ollama
+  #   restart: unless-stopped
+  #   # Pré-pull dos modelos na primeira subida.
+  #   entrypoint:
+  #     - /bin/sh
+  #     - -c
+  #     - |
+  #       ollama serve &
+  #       sleep 3
+  #       ollama pull gemma4:e2b || true
+  #       ollama pull nomic-embed-text || true
+  #       wait
+
+volumes:
+  medical-support-chatbot-data:
+  # ollama-models:
